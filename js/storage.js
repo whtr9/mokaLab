@@ -1,6 +1,6 @@
-import { MOKA_SIZES } from './data.js';
-import { state, updateState } from './state.js';
-import { renderDrinkSelector, renderMokaSizeButtons, syncSlidersToSize, updateUI } from './ui.js';
+import { MOKA_SIZES } from './data.js?v=4.5';
+import { state, updateState } from './state.js?v=4.5';
+import { renderDrinkSelector, renderMokaSizeButtons, syncSlidersToSize, updateUI } from './ui.js?v=4.5';
 
 const STORAGE_KEY = 'mokalab_aero_presets';
 

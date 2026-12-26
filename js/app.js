@@ -1,9 +1,9 @@
-import { MOKA_SIZES, DRINKS, saveCustomMokaToCatalog, deleteCustomMokaFromCatalog, saveCustomDrinkToCatalog, deleteCustomDrinkFromCatalog } from './data.js';
-import { state, resetState } from './state.js';
-import { applyStaticTranslations, renderDrinkSelector, renderMokaSizeButtons, syncSlidersToSize, updateUI } from './ui.js';
-import { currentLang, setLanguage, t } from './i18n.js';
-import * as storage from './storage.js';
-import { initPWA } from './pwa.js';
+import { MOKA_SIZES, DRINKS, saveCustomMokaToCatalog, deleteCustomMokaFromCatalog, saveCustomDrinkToCatalog, deleteCustomDrinkFromCatalog } from './data.js?v=4.5';
+import { state, resetState } from './state.js?v=4.5';
+import { applyStaticTranslations, renderDrinkSelector, renderMokaSizeButtons, syncSlidersToSize, updateUI } from './ui.js?v=4.5';
+import { currentLang, setLanguage, t } from './i18n.js?v=4.5';
+import * as storage from './storage.js?v=4.5';
+import { initPWA } from './pwa.js?v=4.5';
 
 const THEME_STORAGE_KEY = 'mokalab_theme';
 
@@ -327,4 +327,8 @@ Object.assign(window, {
   importJsonConfig: storage.importJsonConfig
 });
 
-window.addEventListener('DOMContentLoaded', init);
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}

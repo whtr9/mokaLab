@@ -1,6 +1,6 @@
-import { MOKA_SIZES, DRINKS, GRINDERS } from './data.js';
-import { state } from './state.js';
-import { t, currentLang, localizeItem } from './i18n.js';
+import { MOKA_SIZES, DRINKS, GRINDERS } from './data.js?v=4.5';
+import { state } from './state.js?v=4.5';
+import { t, currentLang, localizeItem } from './i18n.js?v=4.5';
 
 export function applyStaticTranslations() {
   document.title = t('pageTitle');

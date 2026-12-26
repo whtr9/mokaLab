@@ -1,18 +1,18 @@
-const CACHE_NAME = 'mokalab-cache-v4.4';
+const CACHE_NAME = 'mokalab-cache-v4.5';
 
 // Обязательные локальные файлы модульного проекта
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './css/aero-theme.css',
-  './js/app.js',
-  './js/i18n.js',
-  './js/data.js',
-  './js/state.js',
-  './js/ui.js',
-  './js/storage.js',
-  './js/pwa.js'
+  './css/aero-theme.css?v=4.5',
+  './js/app.js?v=4.5',
+  './js/i18n.js?v=4.5',
+  './js/data.js?v=4.5',
+  './js/state.js?v=4.5',
+  './js/ui.js?v=4.5',
+  './js/storage.js?v=4.5',
+  './js/pwa.js?v=4.5'
 ];
 
 // Опциональные файлы (иконки и внешние библиотеки)

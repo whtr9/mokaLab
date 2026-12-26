@@ -1,4 +1,4 @@
-import { t } from './i18n.js';
+import { t } from './i18n.js?v=4.5';
 
 // 1. БАЗОВЫЕ ЭТАЛОНЫ МОКИ (2 и 3 чашки с вашими обновленными объемами бойлера)
 export const DEFAULT_MOKA_SIZES = {

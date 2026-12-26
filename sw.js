@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mokalab-cache-v4.3';
+const CACHE_NAME = 'mokalab-cache-v4.4';
 
 // Обязательные локальные файлы модульного проекта
 const CORE_ASSETS = [
@@ -22,12 +22,20 @@ const OPTIONAL_ASSETS = [
   'https://fonts.googleapis.com/css2?family=Didact+Gothic&display=swap'
 ];
 
-// 1. Установка (Install): сохраняем базовые файлы в кэш телефона
+// 1. Установка (Install): сохраняем базовые файлы в кэш телефона в обход HTTP-кэша
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(CORE_ASSETS);
-      
+      await Promise.all(
+        CORE_ASSETS.map(async (url) => {
+          const response = await fetch(new Request(url, { cache: 'reload' }));
+          if (!response.ok) {
+            throw new Error(`[SW] Failed to cache ${url}: ${response.status}`);
+          }
+          await cache.put(url, response);
+        })
+      );
+
       for (const url of OPTIONAL_ASSETS) {
         try {
           await cache.add(url);
@@ -54,12 +62,17 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// 3. Перехват запросов (Fetch): стратегия Network First
+// 3. Перехват запросов (Fetch): стратегия Network First с проверкой актуальности
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
+  const isSameOrigin = new URL(event.request.url).origin === self.location.origin;
+  const networkRequest = isSameOrigin
+    ? new Request(event.request, { cache: 'no-cache' })
+    : event.request;
+
   event.respondWith(
-    fetch(event.request)
+    fetch(networkRequest)
       .then((networkResponse) => {
         if (networkResponse && (networkResponse.status === 200 || networkResponse.type === 'opaque')) {
           const responseClone = networkResponse.clone();
@@ -70,7 +83,7 @@ self.addEventListener('fetch', (event) => {
         return networkResponse;
       })
       .catch(() => {
-        return caches.match(event.request).then((cachedResponse) => {
+        return caches.match(event.request, { ignoreSearch: true }).then((cachedResponse) => {
           if (cachedResponse) {
             return cachedResponse;
           }

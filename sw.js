@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mokalab-cache-v3.2';
+const CACHE_NAME = 'mokalab-cache-v4.3';
 
 // Обязательные локальные файлы модульного проекта
 const CORE_ASSETS = [
@@ -19,9 +19,7 @@ const CORE_ASSETS = [
 const OPTIONAL_ASSETS = [
   './icon-192.png',
   './icon-512.png',
-  'https://cdn.tailwindcss.com',
-  'https://unpkg.com/lucide@latest',
-  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap'
+  'https://fonts.googleapis.com/css2?family=Didact+Gothic&display=swap'
 ];
 
 // 1. Установка (Install): сохраняем базовые файлы в кэш телефона

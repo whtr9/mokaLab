@@ -22,32 +22,77 @@ export function applyStaticTranslations() {
 
   const langBtn = document.getElementById('lang-toggle-btn');
   if (langBtn) {
-    langBtn.textContent = currentLang === 'ru' ? '🌐 EN' : '🌐 RU';
+    langBtn.textContent = currentLang === 'ru' ? 'EN' : 'RU';
   }
 
   const lockBtn = document.getElementById('lock-ratio-btn');
   if (lockBtn) {
     if (state.ratioLocked) {
       lockBtn.textContent = `${t('ratioLocked')} 1:${state.lockedRatioValue.toFixed(1)}`;
+      lockBtn.className = 'action-link choice-pill is-accent';
     } else {
       lockBtn.textContent = t('ratioFree');
+      lockBtn.className = 'action-link choice-pill';
     }
   }
 }
 
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatDrinkDesc(d) {
+  if (!d.isCustom) return localizeItem(d, 'shortDesc');
+  const parts = [`${d.coffeeRatio} ${t('ratioCoffeeShort')}`];
+  if (d.waterRatio > 0) parts.push(`${d.waterRatio} ${t('ratioWaterShort')}`);
+  if (d.milkRatio > 0) parts.push(`${d.milkRatio} ${t('ratioMilkShort')}`);
+  if (d.foamRatio > 0) parts.push(`${d.foamRatio} ${t('ratioFoamShort')}`);
+  return parts.join(' · ');
+}
+
 export function renderDrinkSelector() {
   const container = document.getElementById('drink-selector-grid');
-  container.innerHTML = Object.values(DRINKS).map(d => {
+  const drinkCardsHtml = Object.values(DRINKS).map(d => {
     const active = d.id === state.drinkId ? 'active' : '';
-    const name = localizeItem(d, 'name');
-    const shortDesc = localizeItem(d, 'shortDesc');
+    const name = escapeHtml(localizeItem(d, 'name'));
+    const shortDesc = escapeHtml(formatDrinkDesc(d));
+    const featureHtml = d.customFeature
+      ? `<span class="tile-feature">${escapeHtml(d.customFeature)}</span>`
+      : '';
+    const actionsHtml = d.isCustom
+      ? `<span class="tile-actions">
+           <span onclick="event.stopPropagation(); openCustomDrinkModal('${d.id}')"
+                 title="${t('editDrinkTitle')}"
+                 class="tile-action-icon">✎</span>
+           <span onclick="event.stopPropagation(); removeCustomDrink('${d.id}')"
+                 title="${t('deleteDrinkTitle')}"
+                 class="tile-action-icon">✕</span>
+         </span>`
+      : '';
+
     return `
-      <button onclick="selectDrink('${d.id}')" class="tile-btn ${active} p-3 text-left flex flex-col justify-between">
-        <span class="text-xs font-extrabold text-[#0f2942] leading-tight">${name}</span>
-        <span class="text-[10px] font-semibold text-sky-700 mt-1">${shortDesc}</span>
+      <button onclick="selectDrink('${d.id}')" class="tile-btn ${active}">
+        ${actionsHtml}
+        <span class="tile-title">${name}</span>
+        <span class="tile-sub">${shortDesc}</span>
+        ${featureHtml}
       </button>
     `;
   }).join('');
+
+  const addCustomDrinkHtml = `
+    <button onclick="openCustomDrinkModal()" class="tile-btn">
+      <span class="tile-title">+ ${t('customDrinkTileTitle')}</span>
+      <span class="tile-sub">${t('customDrinkTileSub')}</span>
+    </button>
+  `;
+
+  container.innerHTML = drinkCardsHtml + addCustomDrinkHtml;
 }
 
 export function renderMokaSizeButtons() {
@@ -61,25 +106,23 @@ export function renderMokaSizeButtons() {
     const deleteBtnHtml = s.isCustom
       ? `<span onclick="event.stopPropagation(); removeCustomMoka('${s.id}')"
                title="${t('deleteProfileTitle')}"
-               class="absolute top-1 right-1.5 text-[11px] font-bold text-slate-400 hover:text-red-600 px-1">✕</span>`
+               class="tile-delete">✕</span>`
       : '';
 
     return `
-      <button onclick="selectMokaSize('${s.cups}')" class="tile-btn ${active} p-2.5 text-center relative flex flex-col justify-center">
+      <button onclick="selectMokaSize('${s.cups}')" class="tile-btn ${active}">
         ${deleteBtnHtml}
-        <div class="text-xs font-extrabold text-[#0f2942] truncate px-2">${displayName}</div>
-        <div class="text-[11px] font-mono-num font-bold text-amber-800 mt-0.5">${t('funnelWord')}: ${s.defaultCoffeeG} ${unitG}</div>
-        <div class="text-[10px] font-mono-num font-semibold text-sky-700">${t('boilerWord')}: ${s.boilerMaxWaterMl} ${unitMl}</div>
+        <span class="tile-title">${displayName}</span>
+        <span class="tile-meta">${t('funnelWord')}: ${s.defaultCoffeeG} ${unitG}</span>
+        <span class="tile-sub">${t('boilerWord')}: ${s.boilerMaxWaterMl} ${unitMl}</span>
       </button>
     `;
   }).join('');
 
   const addCustomBtnHtml = `
-    <button onclick="openCustomMokaModal()"
-            class="tile-btn p-2.5 text-center flex flex-col items-center justify-center border-dashed border-2 border-sky-400/80 hover:border-sky-500">
-      <div class="text-base font-extrabold text-sky-700 leading-none">+</div>
-      <div class="text-xs font-extrabold text-[#0f2942] mt-1">${t('customMokaTileTitle')}</div>
-      <div class="text-[10px] font-semibold text-sky-700">${t('customMokaTileSub')}</div>
+    <button onclick="openCustomMokaModal()" class="tile-btn">
+      <span class="tile-title">+ ${t('customMokaTileTitle')}</span>
+      <span class="tile-sub">${t('customMokaTileSub')}</span>
     </button>
   `;
 
@@ -88,18 +131,22 @@ export function renderMokaSizeButtons() {
 
 export function syncSlidersToSize(cupsKey) {
   const sizeObj = MOKA_SIZES[cupsKey] || MOKA_SIZES['2'];
-  const cSlider = document.getElementById('coffee-slider');
-  const wSlider = document.getElementById('water-slider');
+  const cInput = document.getElementById('coffee-input');
+  const wInput = document.getElementById('water-input');
   const unitG = t('unitG');
   const unitMl = t('unitMl');
 
-  cSlider.min = sizeObj.minCoffeeG;
-  cSlider.max = sizeObj.maxCoffeeG;
-  cSlider.value = state.coffeeG;
+  if (cInput) {
+    cInput.min = sizeObj.minCoffeeG;
+    cInput.max = sizeObj.maxCoffeeG;
+    cInput.value = state.coffeeG;
+  }
 
-  wSlider.min = sizeObj.minWaterMl;
-  wSlider.max = Math.round(sizeObj.boilerMaxWaterMl * 1.15);
-  wSlider.value = state.waterMl;
+  if (wInput) {
+    wInput.min = sizeObj.minWaterMl;
+    wInput.max = Math.round(sizeObj.boilerMaxWaterMl * 1.15);
+    wInput.value = state.waterMl;
+  }
 
   document.getElementById('coffee-min-label').textContent = `${sizeObj.minCoffeeG} ${unitG}`;
   document.getElementById('coffee-max-label').textContent = `${sizeObj.maxCoffeeG} ${unitG}`;
@@ -109,52 +156,66 @@ export function syncSlidersToSize(cupsKey) {
 
 export function updateUI() {
   const sizeObj = MOKA_SIZES[state.mokaSize] || MOKA_SIZES['2'];
-  const drinkObj = DRINKS[state.drinkId];
+  const drinkObj = DRINKS[state.drinkId] || DRINKS.espresso;
   const sizeName = localizeItem(sizeObj, 'name');
   const drinkName = localizeItem(drinkObj, 'name');
   const unitG = t('unitG');
   const unitMl = t('unitMl');
 
   document.getElementById('coffee-input').value = state.coffeeG;
-  document.getElementById('coffee-slider').value = state.coffeeG;
   document.getElementById('water-input').value = state.waterMl;
-  document.getElementById('water-slider').value = state.waterMl;
 
-  document.getElementById('selected-drink-badge').textContent = drinkName;
-  document.getElementById('protocol-drink-badge').textContent = drinkName;
-  document.getElementById('moka-capacity-badge').textContent =
-    `${t('funnelWord')}: ${sizeObj.defaultCoffeeG} ${unitG} | ${t('valveWord')}: ${sizeObj.boilerMaxWaterMl} ${unitMl}`;
+  const selectedDrinkBadge = document.getElementById('selected-drink-badge');
+  if (selectedDrinkBadge) selectedDrinkBadge.textContent = drinkName;
+
+  const protocolDrinkBadge = document.getElementById('protocol-drink-badge');
+  if (protocolDrinkBadge) protocolDrinkBadge.textContent = drinkName;
+
+  const mokaCapacityBadge = document.getElementById('moka-capacity-badge');
+  if (mokaCapacityBadge) {
+    mokaCapacityBadge.textContent =
+      `${t('funnelWord')}: ${sizeObj.defaultCoffeeG} ${unitG} | ${t('valveWord')}: ${sizeObj.boilerMaxWaterMl} ${unitMl}`;
+  }
 
   const ratio = state.waterMl / state.coffeeG;
   const absorbedWater = state.coffeeG * 1.9;
   const yieldMl = Math.max(10, Math.round(state.waterMl - absorbedWater));
 
-  const modifierMl = Math.round(yieldMl * drinkObj.modifierRatio);
-  const foamMl = Math.round(yieldMl * drinkObj.foamRatio);
+  const coffeeParts = drinkObj.coffeeRatio || 1;
+  const waterAddMl = Math.round(yieldMl * ((drinkObj.waterRatio || 0) / coffeeParts));
+  const milkAddMl = Math.round(yieldMl * ((drinkObj.milkRatio || 0) / coffeeParts));
+  const modifierMl = waterAddMl + milkAddMl;
+  const foamMl = Math.round(yieldMl * ((drinkObj.foamRatio || 0) / coffeeParts));
   const totalDrinkMl = yieldMl + modifierMl + foamMl;
 
   document.getElementById('summary-ratio').textContent = `1 : ${ratio.toFixed(1)}`;
   document.getElementById('summary-yield').textContent = `${yieldMl} ${unitMl}`;
   document.getElementById('summary-total-drink').textContent = `${totalDrinkMl} ${unitMl}`;
-  document.getElementById('active-preset-pill').textContent = `${sizeName}: ${state.coffeeG} ${unitG} / ${state.waterMl} ${unitMl}`;
+
+  const activePresetPill = document.getElementById('active-preset-pill');
+  if (activePresetPill) {
+    activePresetPill.textContent = `${sizeName}: ${state.coffeeG} ${unitG} / ${state.waterMl} ${unitMl}`;
+  }
 
   // 1. КОНТРОЛЬ ЗАПОЛНЕНИЯ КОРЗИНЫ
   const fillPercent = Math.round((state.coffeeG / sizeObj.defaultCoffeeG) * 100);
   const basketBadge = document.getElementById('basket-fill-badge');
   const basketHint = document.getElementById('basket-headspace-hint');
 
-  if (fillPercent < 90) {
-    basketBadge.className = 'px-2.5 py-0.5 rounded-full font-bold bg-amber-100/95 text-amber-900 border border-amber-400';
-    basketBadge.textContent = t('basketUnderfillBadge', fillPercent);
-    basketHint.innerHTML = t('basketUnderfillHint', sizeObj.defaultCoffeeG);
-  } else if (fillPercent <= 108) {
-    basketBadge.className = 'px-2.5 py-0.5 rounded-full font-bold bg-emerald-100/90 text-emerald-800 border border-emerald-300';
-    basketBadge.textContent = t('basketOptimalBadge', fillPercent);
-    basketHint.textContent = t('basketOptimalHint');
-  } else {
-    basketBadge.className = 'px-2.5 py-0.5 rounded-full font-bold bg-red-100/90 text-red-700 border border-red-400';
-    basketBadge.textContent = t('basketOverfillBadge', fillPercent);
-    basketHint.innerHTML = t('basketOverfillHint');
+  if (basketBadge && basketHint) {
+    if (fillPercent < 90) {
+      basketBadge.className = 'status-line';
+      basketBadge.textContent = t('basketUnderfillBadge', fillPercent);
+      basketHint.innerHTML = t('basketUnderfillHint', sizeObj.defaultCoffeeG);
+    } else if (fillPercent <= 108) {
+      basketBadge.className = 'status-line';
+      basketBadge.textContent = t('basketOptimalBadge', fillPercent);
+      basketHint.textContent = t('basketOptimalHint');
+    } else {
+      basketBadge.className = 'status-line';
+      basketBadge.textContent = t('basketOverfillBadge', fillPercent);
+      basketHint.innerHTML = t('basketOverfillHint');
+    }
   }
 
   // 2. КОНТРОЛЬ КЛАПАНА И ТЕРМОДИНАМИКИ
@@ -164,24 +225,36 @@ export function updateUI() {
   const waterFillRatio = state.waterMl / sizeObj.boilerMaxWaterMl;
 
   if (state.waterMl > sizeObj.boilerMaxWaterMl) {
-    safetyBadge.className = 'px-2.5 py-0.5 rounded-full font-bold bg-red-100/90 border border-red-400 text-red-700';
-    safetyBadge.textContent = t('safetyAboveValve', state.waterMl - sizeObj.boilerMaxWaterMl);
-    valveIcon.setAttribute('fill', '#ef4444');
+    if (safetyBadge) {
+      safetyBadge.className = 'status-line';
+      safetyBadge.textContent = t('safetyAboveValve', state.waterMl - sizeObj.boilerMaxWaterMl);
+    }
+    if (valveIcon) {
+      valveIcon.setAttribute('fill', '#d4604a');
+      valveIcon.setAttribute('r', '4.2');
+    }
   } else {
-    safetyBadge.className = 'px-2.5 py-0.5 rounded-full font-bold bg-emerald-100/90 border border-emerald-400 text-emerald-800';
-    safetyBadge.textContent = t('safetyBelowValve');
-    valveIcon.setAttribute('fill', '#eab308');
+    if (safetyBadge) {
+      safetyBadge.className = 'status-line';
+      safetyBadge.textContent = t('safetyBelowValve');
+    }
+    if (valveIcon) {
+      valveIcon.setAttribute('fill', '#d4a338');
+      valveIcon.setAttribute('r', '3');
+    }
   }
 
-  if (waterFillRatio < 0.78) {
-    tempBadge.textContent = t('tempCool');
-    tempBadge.className = 'font-mono-num font-bold text-emerald-800 bg-emerald-100/85 px-2.5 py-0.5 rounded-full border border-emerald-300';
-  } else if (waterFillRatio <= 0.94) {
-    tempBadge.textContent = t('tempBalanced');
-    tempBadge.className = 'font-mono-num font-bold text-sky-800 bg-sky-100/85 px-2.5 py-0.5 rounded-full border border-sky-200';
-  } else {
-    tempBadge.textContent = t('tempHot');
-    tempBadge.className = 'font-mono-num font-bold text-amber-900 bg-amber-100/90 px-2.5 py-0.5 rounded-full border border-amber-300';
+  if (tempBadge) {
+    if (waterFillRatio < 0.78) {
+      tempBadge.textContent = t('tempCool');
+      tempBadge.className = 'value-highlight';
+    } else if (waterFillRatio <= 0.94) {
+      tempBadge.textContent = t('tempBalanced');
+      tempBadge.className = 'value-highlight';
+    } else {
+      tempBadge.textContent = t('tempHot');
+      tempBadge.className = 'value-highlight';
+    }
   }
 
   // 3. РАСЧЕТ ЩЕЛЧКОВ КОФЕМОЛКИ
@@ -191,16 +264,18 @@ export function updateUI() {
   if (state.roastId === 'light_arabica') recommendedClicks -= 1;
   if (state.roastId === 'dark_italian') recommendedClicks += 1;
   if (sizeObj.defaultCoffeeG >= 24) recommendedClicks += 1;
-  if (state.usePaperFilter) recommendedClicks += 1;
 
   document.getElementById('grinder-clicks-Main').textContent =
     t('grinderClicksText', recommendedClicks, grinderUnit, recommendedClicks - 1, recommendedClicks + 1);
-  document.getElementById('grind-micron-badge').textContent =
-    state.usePaperFilter ? t('micronWithFilter') : t('micronNoFilter');
+  const grindMicronBadge = document.getElementById('grind-micron-badge');
+  if (grindMicronBadge) grindMicronBadge.textContent = t('micronNoFilter');
 
   // 4. ОБНОВЛЕНИЕ SVG-РАЗРЕЗА МОКИ
-  document.getElementById('svg-moka-title-badge').textContent =
-    `${sizeName} (${sizeObj.defaultCoffeeG} ${unitG} / ${sizeObj.boilerMaxWaterMl} ${unitMl})`;
+  const svgMokaTitleBadge = document.getElementById('svg-moka-title-badge');
+  if (svgMokaTitleBadge) {
+    svgMokaTitleBadge.textContent =
+      `${sizeName} (${sizeObj.defaultCoffeeG} ${unitG} / ${sizeObj.boilerMaxWaterMl} ${unitMl})`;
+  }
 
   const boilerBottomY = 328;
   const valveLineY = 229;
@@ -245,11 +320,12 @@ export function updateUI() {
 
   document.getElementById('svg-upper-coffee').setAttribute('y', upperTopY);
   document.getElementById('svg-upper-coffee').setAttribute('height', upperHeightPx);
-  document.getElementById('svg-upper-crema').setAttribute('y', upperTopY - 4);
+  document.getElementById('svg-upper-crema').setAttribute('y', upperTopY - 3);
   document.getElementById('svg-yield-label').textContent = t('svgYieldBase', yieldMl);
 
   // 5. ОБНОВЛЕНИЕ SVG-РАЗРЕЗА ИТОГОВОЙ ЧАШКИ
-  document.getElementById('svg-cup-title-badge').textContent = drinkName;
+  const svgCupTitleBadge = document.getElementById('svg-cup-title-badge');
+  if (svgCupTitleBadge) svgCupTitleBadge.textContent = drinkName;
   document.getElementById('cup-total-top').textContent = t('svgCupTotalTop', totalDrinkMl);
 
   const cupBottomY = 308;
@@ -267,7 +343,7 @@ export function updateUI() {
 
   document.getElementById('cup-layer-coffee').setAttribute('y', coffeeY);
   document.getElementById('cup-layer-coffee').setAttribute('height', coffeeH);
-  document.getElementById('cup-layer-crema').setAttribute('y', coffeeY - 4);
+  document.getElementById('cup-layer-crema').setAttribute('y', coffeeY - 3);
 
   const modLayer = document.getElementById('cup-layer-modifier');
   const modLayerBg = document.getElementById('cup-layer-modifier-bg');
@@ -276,11 +352,13 @@ export function updateUI() {
   modLayerBg.setAttribute('y', modY);
   modLayerBg.setAttribute('height', modH);
 
-  if (drinkObj.modifierType === 'water') {
-    modLayerBg.setAttribute('fill', 'rgba(56, 189, 248, 0.55)');
+  if (waterAddMl > 0 && milkAddMl === 0) {
+    modLayerBg.setAttribute('fill', '#4aa8d8');
+    modLayerBg.setAttribute('fill-opacity', '0.45');
     modLayer.setAttribute('fill-opacity', '0');
   } else {
-    modLayerBg.setAttribute('fill', '#fffdf7');
+    modLayerBg.setAttribute('fill', '#f2ead8');
+    modLayerBg.setAttribute('fill-opacity', '0.94');
     modLayer.setAttribute('fill-opacity', '1');
   }
 
@@ -297,9 +375,13 @@ export function updateUI() {
     modLabelGroup.querySelector('rect').setAttribute('y', modCenterY - 10);
     const textEl = document.getElementById('cup-label-mod');
     textEl.setAttribute('y', modCenterY + 3);
-    textEl.textContent = drinkObj.modifierType === 'water'
-      ? t('svgCupHotWater', modifierMl)
-      : t('svgCupMilk', modifierMl);
+    if (milkAddMl > 0 && waterAddMl > 0) {
+      textEl.textContent = t('svgCupMilkWater', milkAddMl, waterAddMl);
+    } else if (waterAddMl > 0) {
+      textEl.textContent = t('svgCupHotWater', waterAddMl);
+    } else {
+      textEl.textContent = t('svgCupMilk', milkAddMl);
+    }
   } else {
     modLabelGroup.setAttribute('opacity', '0');
   }
@@ -317,12 +399,12 @@ export function updateUI() {
   }
 
   // 6. РЕНДЕР ПОШАГОВОГО ПРОТОКОЛА
-  renderProtocolSteps(sizeObj, drinkObj, yieldMl, modifierMl, foamMl, recommendedClicks, grinderUnit);
+  renderProtocolSteps(sizeObj, drinkObj, yieldMl, waterAddMl, milkAddMl, foamMl, recommendedClicks, grinderUnit);
 }
 
-export function renderProtocolSteps(sizeObj, drinkObj, yieldMl, modifierMl, foamMl, clicks, unit) {
+export function renderProtocolSteps(sizeObj, drinkObj, yieldMl, waterAddMl, milkAddMl, foamMl, clicks, unit) {
   const container = document.getElementById('protocol-steps-container');
-  const drinkName = localizeItem(drinkObj, 'name');
+  const drinkName = escapeHtml(localizeItem(drinkObj, 'name'));
   const filterStepText = state.usePaperFilter ? t('step2FilterOn') : t('step2FilterOff');
 
   const steps = [
@@ -340,26 +422,33 @@ export function renderProtocolSteps(sizeObj, drinkObj, yieldMl, modifierMl, foam
     }
   ];
 
-  if (drinkObj.modifierType === 'milk') {
-    steps.push({
-      title: t('step4MilkTitle', drinkName),
-      desc: t('step4MilkDesc', modifierMl, foamMl, yieldMl)
-    });
-  } else if (drinkObj.modifierType === 'water') {
+  if (waterAddMl > 0) {
     steps.push({
       title: t('step4WaterTitle'),
-      desc: t('step4WaterDesc', modifierMl, yieldMl)
+      desc: t('step4WaterDesc', waterAddMl, yieldMl)
+    });
+  }
+
+  if (milkAddMl > 0 || foamMl > 0) {
+    steps.push({
+      title: t('step4MilkTitle', drinkName),
+      desc: t('step4MilkDesc', milkAddMl, foamMl, yieldMl)
+    });
+  }
+
+  if (drinkObj.customFeature) {
+    steps.push({
+      title: t('stepCustomFeatureTitle'),
+      desc: escapeHtml(drinkObj.customFeature)
     });
   }
 
   container.innerHTML = steps.map((s, idx) => `
-    <div class="bg-white/60 border border-white/85 rounded-xl p-3.5 shadow-sm flex gap-3 items-start">
-      <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-800 border border-sky-300 font-mono-num text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
-        ${idx + 1}
-      </span>
-      <div class="text-xs">
-        <div class="font-bold text-[#0f2942]">${s.title}</div>
-        <div class="text-[#4a6b82] mt-0.5 leading-relaxed">${s.desc}</div>
+    <div class="protocol-step">
+      <span class="protocol-num">0${idx + 1}</span>
+      <div class="protocol-content">
+        <div class="protocol-title">${s.title}</div>
+        <div class="protocol-desc">${s.desc}</div>
       </div>
     </div>
   `).join('');

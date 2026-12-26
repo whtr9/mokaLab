@@ -38,7 +38,8 @@ export function loadPreset(id) {
   const found = presets.find(p => p.id === id);
   if (!found) return;
   updateState(found);
-  document.getElementById('paper-filter-checkbox').checked = !!state.usePaperFilter;
+  const filterCb = document.getElementById('paper-filter-checkbox');
+  if (filterCb) filterCb.checked = !!state.usePaperFilter;
   renderDrinkSelector();
   renderMokaSizeButtons();
   syncSlidersToSize(state.mokaSize);
@@ -60,13 +61,13 @@ export function renderSavedPresetsBar() {
   }
   bar.classList.remove('hidden');
   bar.innerHTML = `
-    <div class="brutal-card px-4 py-2.5 flex items-center gap-2 flex-wrap">
-      <span class="text-xs font-bold text-[#4a6b82]">Мои рецепты:</span>
+    <div class="presets-strip">
+      <span class="meta-label">Мои рецепты:</span>
       ${presets.map(p => `
-        <div class="inline-flex items-center bg-white/75 border border-sky-200 rounded-full px-3 py-1 text-xs font-semibold text-sky-900 shadow-sm gap-2">
-          <button onclick="loadPreset(${p.id})" class="hover:text-sky-600">${p.name}</button>
-          <button onclick="deletePreset(${p.id})" class="text-slate-400 hover:text-red-600 font-bold">×</button>
-        </div>
+        <span class="preset-item">
+          <button onclick="loadPreset(${p.id})" class="preset-load-btn">${p.name}</button>
+          <button onclick="deletePreset(${p.id})" class="preset-delete-btn">×</button>
+        </span>
       `).join('')}
     </div>
   `;
@@ -95,7 +96,8 @@ export function importJsonConfig() {
     const parsed = JSON.parse(document.getElementById('json-textarea').value);
     if (parsed && parsed.mokaSize && MOKA_SIZES[parsed.mokaSize]) {
       updateState(parsed);
-      document.getElementById('paper-filter-checkbox').checked = !!state.usePaperFilter;
+      const filterCb = document.getElementById('paper-filter-checkbox');
+      if (filterCb) filterCb.checked = !!state.usePaperFilter;
       renderDrinkSelector();
       renderMokaSizeButtons();
       syncSlidersToSize(state.mokaSize);

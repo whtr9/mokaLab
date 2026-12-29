@@ -1,12 +1,9 @@
-import { t } from './i18n.js?v=4.5';
-
-// 1. БАЗОВЫЕ ЭТАЛОНЫ МОКИ (2 и 3 чашки с вашими обновленными объемами бойлера)
+// 1. DEFAULT MOKA POT PROFILES (2 and 3 cups)
 export const DEFAULT_MOKA_SIZES = {
-  2: {
+  '2': {
     id: '2',
     cups: '2',
-    name: '2 чашки',
-    name_en: '2 Cups',
+    name: '2 Cups',
     boilerMaxWaterMl: 100,
     defaultWaterMl: 70,
     defaultCoffeeG: 12.0,
@@ -15,11 +12,10 @@ export const DEFAULT_MOKA_SIZES = {
     minWaterMl: 35,
     isCustom: false
   },
-  3: {
+  '3': {
     id: '3',
     cups: '3',
-    name: '3 чашки',
-    name_en: '3 Cups',
+    name: '3 Cups',
     boilerMaxWaterMl: 150,
     defaultWaterMl: 105,
     defaultCoffeeG: 17.0,
@@ -44,7 +40,10 @@ export function loadCustomMokasIntoCatalog() {
     const customList = JSON.parse(raw);
     if (Array.isArray(customList)) {
       customList.forEach(item => {
-        MOKA_SIZES[item.id] = item;
+        MOKA_SIZES[item.id] = {
+          ...item,
+          name: item.name_en || item.name
+        };
       });
     }
   } catch (e) {
@@ -57,18 +56,17 @@ export function saveCustomMokaToCatalog(name, coffeeG, boilerMaxWaterMl) {
   const cleanCoffee = parseFloat(Number(coffeeG).toFixed(1));
   const cleanWater = Math.round(Number(boilerMaxWaterMl));
 
-  const defaultWaterMl = Math.round(cleanWater * 0.88);
+  const defaultWaterMl = cleanWater;
   const minCoffeeG = Math.max(4, parseFloat((cleanCoffee * 0.75).toFixed(1)));
   const maxCoffeeG = parseFloat((cleanCoffee * 1.25).toFixed(1));
   const minWaterMl = Math.max(20, Math.round(cleanWater * 0.45));
 
-  const finalName = name.trim() || t('defaultCustomMokaName', cleanCoffee);
+  const finalName = name.trim() || `Moka ${cleanCoffee}g`;
 
   const newMoka = {
     id,
     cups: id,
     name: finalName,
-    name_en: finalName,
     boilerMaxWaterMl: cleanWater,
     defaultWaterMl,
     defaultCoffeeG: cleanCoffee,
@@ -105,14 +103,12 @@ export function deleteCustomMokaFromCatalog(id) {
 
 loadCustomMokasIntoCatalog();
 
-// 2. МАТРИЦА КОФЕЙНЫХ НАПИТКОВ
+// 2. COFFEE DRINK MATRIX
 export const DEFAULT_DRINKS = {
   espresso: {
     id: 'espresso',
-    name: 'Эспрессо (Мока)',
-    name_en: 'Espresso (Moka)',
-    shortDesc: 'Чистый концентрат',
-    shortDesc_en: 'Pure concentrate',
+    name: 'Espresso (Moka)',
+    shortDesc: 'Pure concentrate',
     coffeeRatio: 1,
     waterRatio: 0,
     milkRatio: 0,
@@ -124,10 +120,8 @@ export const DEFAULT_DRINKS = {
   },
   flatwhite: {
     id: 'flatwhite',
-    name: 'Флэт Уайт',
-    name_en: 'Flat White',
-    shortDesc: 'Молоко 1:2 + тонкая пена',
-    shortDesc_en: 'Milk 1:2 + microfoam',
+    name: 'Flat White',
+    shortDesc: 'Milk 1:2 + microfoam',
     coffeeRatio: 1,
     waterRatio: 0,
     milkRatio: 2.0,
@@ -139,10 +133,8 @@ export const DEFAULT_DRINKS = {
   },
   cappuccino: {
     id: 'cappuccino',
-    name: 'Капучино',
-    name_en: 'Cappuccino',
-    shortDesc: 'Молоко 1:2 + пышная пена',
-    shortDesc_en: 'Milk 1:2 + rich foam',
+    name: 'Cappuccino',
+    shortDesc: 'Milk 1:2 + rich foam',
     coffeeRatio: 1,
     waterRatio: 0,
     milkRatio: 2.0,
@@ -154,10 +146,8 @@ export const DEFAULT_DRINKS = {
   },
   cortado: {
     id: 'cortado',
-    name: 'Кортадо',
-    name_en: 'Cortado',
-    shortDesc: 'Баланс кофе и молока 1:1',
-    shortDesc_en: '1:1 coffee & milk balance',
+    name: 'Cortado',
+    shortDesc: '1:1 coffee & milk balance',
     coffeeRatio: 1,
     waterRatio: 0,
     milkRatio: 1.0,
@@ -169,10 +159,8 @@ export const DEFAULT_DRINKS = {
   },
   americano: {
     id: 'americano',
-    name: 'Американо',
-    name_en: 'Americano',
-    shortDesc: 'Горячая вода 1:2',
-    shortDesc_en: 'Hot water 1:2',
+    name: 'Americano',
+    shortDesc: 'Hot water 1:2',
     coffeeRatio: 1,
     waterRatio: 2.0,
     milkRatio: 0,
@@ -198,7 +186,11 @@ export function loadCustomDrinksIntoCatalog() {
     const customList = JSON.parse(raw);
     if (Array.isArray(customList)) {
       customList.forEach(item => {
-        DRINKS[item.id] = item;
+        DRINKS[item.id] = {
+          ...item,
+          name: item.name_en || item.name,
+          shortDesc: item.shortDesc_en || item.shortDesc || ''
+        };
       });
     }
   } catch (e) {
@@ -213,7 +205,7 @@ export function saveCustomDrinkToCatalog({ id, name, coffeeRatio, waterRatio, mi
   const m = Math.max(0, parseFloat(Number(milkRatio).toFixed(2)) || 0);
   const f = Math.max(0, parseFloat(Number(foamRatio).toFixed(2)) || 0);
   const feature = (customFeature || '').trim();
-  const finalName = (name || '').trim() || t('defaultCustomDrinkName');
+  const finalName = (name || '').trim() || 'Custom Drink';
 
   let modifierType = 'none';
   if (m > 0) modifierType = 'milk';
@@ -222,9 +214,7 @@ export function saveCustomDrinkToCatalog({ id, name, coffeeRatio, waterRatio, mi
   const newDrink = {
     id: drinkId,
     name: finalName,
-    name_en: finalName,
     shortDesc: '',
-    shortDesc_en: '',
     coffeeRatio: c,
     waterRatio: w,
     milkRatio: m,
@@ -267,46 +257,41 @@ export function deleteCustomDrinkFromCatalog(id) {
 
 loadCustomDrinksIntoCatalog();
 
-// 3. БАЗА КОФЕМОЛОК
-export const GRINDERS = {
-  timemore_c3: {
-    name: 'Timemore C3 / C3S Pro',
-    baseClicks: 15,
-    minClicks: 14,
-    maxClicks: 16,
-    unit: 'щелчков',
-    unit_en: 'clicks'
-  },
-  '1zpresso_q2': {
-    name: '1Zpresso Q2 / JX',
-    baseClicks: 42,
-    minClicks: 38,
-    maxClicks: 46,
-    unit: 'кликов',
-    unit_en: 'clicks'
-  },
-  comandante_c40: {
-    name: 'Comandante C40 MK4',
-    baseClicks: 16,
-    minClicks: 14,
-    maxClicks: 18,
-    unit: 'кликов',
-    unit_en: 'clicks'
-  },
-  kingrinder_k6: {
-    name: 'KINGrinder K6',
-    baseClicks: 55,
-    minClicks: 50,
-    maxClicks: 60,
-    unit: 'кликов',
-    unit_en: 'clicks'
-  },
-  baratza_encore: {
-    name: 'Baratza Encore ESP',
-    baseClicks: 14,
-    minClicks: 12,
-    maxClicks: 16,
-    unit: 'делений',
-    unit_en: 'steps'
-  }
-};
+// 3. JOURNAL OPTIONS
+export const TASTE_BALANCE_OPTIONS = [
+  { id: 'sour', label: 'Sour / Under-extracted' },
+  { id: 'balanced', label: 'Balanced / Sweet' },
+  { id: 'bitter', label: 'Bitter / Over-extracted' },
+  { id: 'watery', label: 'Watery' },
+  { id: 'intense', label: 'Too Intense' }
+];
+
+export const CUP_TAG_OPTIONS = [
+  { id: 'sweet', label: 'Sweet' },
+  { id: 'chocolate_nutty', label: 'Chocolate / Nutty' },
+  { id: 'fruity_bright', label: 'Fruity / Bright' },
+  { id: 'smooth', label: 'Smooth' },
+  { id: 'astringent', label: 'Burnt / Astringent' },
+  { id: 'rich_body', label: 'Rich Body' }
+];
+
+export const STOVE_HEAT_OPTIONS = [
+  { id: 'low', label: 'Low' },
+  { id: 'med_low', label: 'Med-Low' },
+  { id: 'medium', label: 'Medium' },
+  { id: 'high', label: 'High' }
+];
+
+export const ROAST_OPTIONS = [
+  { id: 'light', label: 'Light' },
+  { id: 'medium', label: 'Medium' },
+  { id: 'dark', label: 'Dark' }
+];
+
+export const WATER_TEMP_PRESETS = [
+  { temp: 20, label: '20° Cold' },
+  { temp: 65, label: '65° Warm' },
+  { temp: 75, label: '75° Hot' },
+  { temp: 90, label: '90°' },
+  { temp: 100, label: '100° Boiling' }
+];

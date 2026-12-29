@@ -264,39 +264,6 @@ select option {
   color: var(--color-accent);
 }
 
-/* Saved Presets Bar */
-.saved-presets-bar {
-  margin-top: 1.5rem;
-}
-
-.presets-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.45rem 1rem;
-}
-
-.preset-item {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.35rem;
-  font-size: 0.9rem;
-}
-
-.preset-load-btn {
-  color: var(--color-accent);
-}
-
-.preset-delete-btn {
-  font-size: 0.85rem;
-  opacity: 0.6;
-}
-
-.preset-delete-btn:hover {
-  opacity: 1;
-  color: var(--color-accent);
-}
-
 /* Main Content Flow — Generous whitespace + warm gray hairline between sections */
 .main-flow {
   display: flex;
@@ -805,49 +772,262 @@ select option {
   transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Protocol Steps (Section 05) */
-.protocol-list {
+/* Coffee Taste Journal (Section 03) */
+.journal-snapshot {
+  background-color: var(--color-surface);
+  border-radius: 6px;
+  padding: 0.8rem 0.95rem;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 0.25rem;
 }
 
-.protocol-step {
+.journal-snapshot-head {
   display: flex;
+  justify-content: space-between;
   align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.journal-snapshot-metrics {
+  font-size: 0.94rem;
+  opacity: 0.92;
+}
+
+.rating-group {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.rating-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.55rem 0.4rem;
+  background-color: var(--color-surface);
+  border-radius: 6px;
+  color: var(--color-text);
+  opacity: 0.82;
+  transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+.rating-btn:hover {
+  opacity: 1;
+  color: var(--color-accent);
+  background-color: var(--color-surface-hover);
+}
+
+.rating-btn.is-filled {
+  color: var(--color-accent);
+  opacity: 0.96;
+}
+
+.rating-btn.active {
+  background-color: var(--color-surface-active);
+  color: var(--color-accent);
+  opacity: 1;
+}
+
+.rating-star {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.rating-num {
+  font-size: 0.9rem;
+}
+
+.pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.pill-btn {
+  background-color: var(--color-surface);
+  border-radius: 6px;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.86rem;
+  color: var(--color-text);
+  opacity: 0.86;
+  transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+.pill-btn:hover {
+  opacity: 1;
+  color: var(--color-accent);
+  background-color: var(--color-surface-hover);
+}
+
+.pill-btn.active {
+  opacity: 1;
+  color: var(--color-accent);
+  background-color: var(--color-surface-active);
+}
+
+.pill-compact {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.82rem;
+}
+
+.journal-panel-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  background-color: var(--color-surface);
+  border-radius: 6px;
+  padding: 0.8rem 0.9rem;
+}
+
+.numeric-input-compact {
+  width: 3.6rem;
+  font-size: 1.05rem;
+  text-align: center;
+  padding: 0.2rem 0.35rem;
+}
+
+.text-input-compact {
+  font-size: 0.86rem;
+  padding: 0.38rem 0.55rem;
+}
+
+.journal-submit-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 0.15rem;
+}
+
+.journal-save-btn {
+  padding: 0.55rem 1.05rem;
+  font-size: 0.94rem;
+}
+
+.journal-history-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  border-top: 1px solid var(--color-separator);
+  padding-top: 1.5rem;
+  margin-top: 0.25rem;
+}
+
+.journal-subhead {
+  font-size: 1.08rem;
+}
+
+.journal-entries-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.journal-empty {
+  padding: 0.85rem 0.95rem;
+  background-color: var(--color-surface);
+  border-radius: 6px;
+}
+
+.journal-entry {
+  background-color: var(--color-surface);
+  border-radius: 6px;
+  padding: 0.95rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.entry-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
   gap: 0.75rem;
 }
 
-.protocol-num {
-  color: var(--color-accent);
-  font-size: 0.95rem;
-  flex-shrink: 0;
-  min-width: 1.2rem;
-}
-
-.protocol-content {
+.entry-title-block {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.1rem;
+  min-width: 0;
 }
 
-.protocol-title {
-  font-size: 0.98rem;
+.entry-title {
+  font-size: 1rem;
+  line-height: 1.3;
+  color: var(--color-text);
 }
 
-.protocol-desc {
+.entry-rating {
+  color: var(--color-accent);
   font-size: 0.9rem;
-  font-style: italic;
-  opacity: 0.82;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
-.protocol-desc b {
-  font-weight: 400;
-  font-style: normal;
+.entry-rating-dim {
+  opacity: 0.35;
+}
+
+.entry-specs {
+  font-size: 0.9rem;
   color: var(--color-accent);
 }
 
-/* Modals (Borderless, Full-Screen BG, Pinned to 40% Left Column) */
+.entry-method {
+  font-size: 0.86rem;
+  opacity: 0.86;
+}
+
+.entry-bean {
+  font-size: 0.86rem;
+}
+
+.entry-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding-top: 0.1rem;
+}
+
+.entry-chip {
+  font-size: 0.8rem;
+  padding: 0.18rem 0.5rem;
+  border-radius: 6px;
+  background-color: var(--color-surface);
+  opacity: 0.9;
+}
+
+.entry-chip.is-balance {
+  background-color: var(--color-surface-active);
+  color: var(--color-accent);
+  opacity: 1;
+}
+
+.entry-notes {
+  padding-top: 0.1rem;
+}
+
+.entry-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 0.35rem;
+}
+
+.entry-delete-btn {
+  font-size: 0.84rem;
+  opacity: 0.65;
+}
+
+.entry-delete-btn:hover {
+  opacity: 1;
+}
+
+/* Modals (Borderless, Full-Screen BG, Pinned to Left Column) */
 .modal-overlay {
   position: fixed;
   inset: 0;

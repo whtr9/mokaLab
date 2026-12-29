@@ -1,8 +1,8 @@
 {
-  "name": "MokaLab — Лаборатория гейзерного кофе",
+  "name": "MokaLab — Moka Pot Brew Lab & Taste Journal",
   "short_name": "MokaLab",
-  "description": "Интерактивный калькулятор пропорций, помола и рецептур кофе для гейзерной кофеварки.",
-  "lang": "ru-RU",
+  "description": "Interactive Moka pot brew ratio calculator, thermodynamics cutaway, and coffee taste journal.",
+  "lang": "en-US",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -1,28 +1,27 @@
-const CACHE_NAME = 'mokalab-cache-v4.5';
+const CACHE_NAME = 'mokalab-cache-v5.0';
 
-// Обязательные локальные файлы модульного проекта
+// Core local assets for offline PWA support
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './css/aero-theme.css?v=4.5',
-  './js/app.js?v=4.5',
-  './js/i18n.js?v=4.5',
-  './js/data.js?v=4.5',
-  './js/state.js?v=4.5',
-  './js/ui.js?v=4.5',
-  './js/storage.js?v=4.5',
-  './js/pwa.js?v=4.5'
+  './css/aero-theme.css?v=5.0',
+  './js/app.js?v=5.0',
+  './js/data.js?v=5.0',
+  './js/state.js?v=5.0',
+  './js/ui.js?v=5.0',
+  './js/storage.js?v=5.0',
+  './js/pwa.js?v=5.0'
 ];
 
-// Опциональные файлы (иконки и внешние библиотеки)
+// Optional assets (icons and external font)
 const OPTIONAL_ASSETS = [
   './icon-192.png',
   './icon-512.png',
   'https://fonts.googleapis.com/css2?family=Didact+Gothic&display=swap'
 ];
 
-// 1. Установка (Install): сохраняем базовые файлы в кэш телефона в обход HTTP-кэша
+// 1. Install: populate cache bypassing HTTP cache
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
@@ -40,7 +39,7 @@ self.addEventListener('install', (event) => {
         try {
           await cache.add(url);
         } catch (err) {
-          console.warn('[SW] Пропущено при первичном кэшировании:', url);
+          console.warn('[SW] Skipped during initial cache:', url);
         }
       }
     })
@@ -48,7 +47,7 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// 2. Активация (Activate): удаляем старые версии кэша
+// 2. Activate: clean up outdated caches
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => {
@@ -62,7 +61,7 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// 3. Перехват запросов (Fetch): стратегия Network First с проверкой актуальности
+// 3. Fetch: Network-first strategy with offline cache fallback
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 

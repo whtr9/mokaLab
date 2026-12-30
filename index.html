@@ -5,13 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MokaLab — Moka Pot Thermodynamics & Taste Journal</title>
   <meta name="theme-color" content="#02060c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="apple-touch-startup-image" href="./splash.png" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Didact+Gothic&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/aero-theme.css?v=5.0" />
+  <link rel="stylesheet" href="./css/aero-theme.css?v=5.1" />
 </head>
 <body>
+  <!-- APP LOADING / SPLASH SCREEN -->
+  <div id="app-splash" class="app-splash" aria-hidden="true">
+    <img src="./splash.png" alt="MokaLab" class="app-splash-img" decoding="async" />
+  </div>
 
   <!-- TOP NAVIGATION -->
   <header class="site-header">
@@ -26,16 +35,16 @@
       </div>
 
       <div class="header-actions">
-        <button id="theme-toggle-btn" onclick="toggleTheme()" class="action-link">
+        <button id="theme-toggle-btn" type="button" onclick="toggleTheme()" class="action-link">
           Light
         </button>
-        <button id="pwa-install-btn" class="action-link is-accent hidden">
+        <button id="pwa-install-btn" type="button" class="action-link is-accent hidden">
           Install App
         </button>
-        <button onclick="resetToDefaultStandard()" class="action-link">
+        <button type="button" onclick="resetToDefaultStandard()" class="action-link">
           Reset to Default
         </button>
-        <button onclick="openJsonModal()" class="action-link">
+        <button type="button" onclick="openJsonModal()" class="action-link">
           Export / JSON
         </button>
       </div>
@@ -79,7 +88,7 @@
             <span class="section-index">02</span>
             <h2>Dosage &amp; Water Level</h2>
           </div>
-          <button id="lock-ratio-btn" onclick="toggleRatioLock()" class="action-link choice-pill">
+          <button id="lock-ratio-btn" type="button" onclick="toggleRatioLock()" class="action-link choice-pill" aria-pressed="false">
             🔓 Free Ratio
           </button>
         </div>
@@ -94,11 +103,15 @@
               </div>
               <div class="metric-input-row">
                 <input id="coffee-input" type="number" step="0.5" min="4" max="55"
+                       aria-label="Ground coffee in grams"
                        class="numeric-input"
-                       oninput="handleManualCoffeeInput(this.value)" />
+                       oninput="handleManualCoffeeInput(this.value)"
+                       onblur="handleCoffeeBlur()"
+                       onkeydown="if(event.key==='Enter') handleCoffeeBlur()" />
                 <span class="unit-label">g</span>
               </div>
             </div>
+            <p id="coffee-field-hint" class="field-hint hidden" role="status"></p>
 
             <div class="clickable-values-row">
               <div class="stepper-group">
@@ -127,11 +140,15 @@
               </div>
               <div class="metric-input-row">
                 <input id="water-input" type="number" step="1" min="20" max="450"
+                       aria-label="Water in boiler in milliliters"
                        class="numeric-input"
-                       oninput="handleManualWaterInput(this.value)" />
+                       oninput="handleManualWaterInput(this.value)"
+                       onblur="handleWaterBlur()"
+                       onkeydown="if(event.key==='Enter') handleWaterBlur()" />
                 <span class="unit-label">ml</span>
               </div>
             </div>
+            <p id="water-field-hint" class="field-hint hidden" role="status"></p>
 
             <div class="clickable-values-row">
               <div class="stepper-group">
@@ -151,6 +168,10 @@
             </div>
           </div>
 
+          <!-- Inline ratio lock notices & safety warnings -->
+          <p id="block02-notice" class="inline-notice hidden" role="status"></p>
+          <div id="block02-warnings" class="block02-warnings hidden"></div>
+
           <!-- Summary row -->
           <div class="summary-grid">
             <div class="summary-item">
@@ -164,6 +185,23 @@
             <div class="summary-item">
               <div class="meta-label">Total in Cup</div>
               <div id="summary-total-drink" class="summary-value">47 ml</div>
+            </div>
+          </div>
+
+          <!-- Optional Brew Stopwatch -->
+          <div class="brew-timer-bar">
+            <div class="brew-timer-meta">
+              <span class="group-label">Brew Timer</span>
+              <span class="note">Optional — saved with your next journal entry</span>
+            </div>
+            <div class="brew-timer-controls">
+              <span id="brew-timer-display" class="timer-display" aria-live="off">00:00</span>
+              <button id="brew-timer-toggle-btn" type="button" onclick="toggleBrewTimer()" class="action-link choice-pill">
+                Start
+              </button>
+              <button id="brew-timer-reset-btn" type="button" onclick="resetBrewTimer()" class="action-link choice-pill" disabled>
+                Reset
+              </button>
             </div>
           </div>
         </div>
@@ -193,6 +231,14 @@
             </div>
           </div>
 
+          <!-- Edit mode banner -->
+          <div id="journal-edit-banner" class="journal-edit-banner hidden">
+            <span id="journal-edit-label" class="value-highlight">Editing entry</span>
+            <button id="journal-cancel-edit-btn" type="button" onclick="cancelEditJournalEntry()" class="action-link choice-pill">
+              Cancel Edit
+            </button>
+          </div>
+
           <!-- Output Coffee Taste Rating -->
           <div class="control-group">
             <div class="control-header">
@@ -205,6 +251,7 @@
           <div class="control-group">
             <label class="group-label">Extraction Balance</label>
             <div id="journal-balance-group" class="pill-group"></div>
+            <p id="journal-dialin-tip" class="dialin-tip hidden" role="status"></p>
           </div>
 
           <div class="control-group">
@@ -223,7 +270,8 @@
                 <div class="metric-input-row">
                   <input id="journal-water-temp" type="number" step="1" min="0" max="100"
                          class="numeric-input numeric-input-compact"
-                         oninput="setJournalWaterTemp(this.value)" />
+                         oninput="setJournalWaterTemp(this.value)"
+                         onblur="finalizeJournalWaterTemp()" />
                   <span class="unit-label">°C</span>
                 </div>
               </div>
@@ -312,6 +360,32 @@
               <h3 class="journal-subhead">Saved Brews &amp; Recipes</h3>
               <span class="meta-label">Load any entry back into the calculator</span>
             </div>
+
+            <!-- Search, Filter & Sort Toolbar -->
+            <div id="journal-toolbar" class="journal-toolbar hidden">
+              <input id="journal-search-input" type="search" placeholder="Search bean, drink, notes..."
+                     aria-label="Search saved brews"
+                     class="text-input text-input-compact"
+                     oninput="setJournalSearch(this.value)" />
+              <div class="journal-filter-row">
+                <button id="journal-filter-4plus-btn" type="button" onclick="toggleJournalHighRatingFilter()"
+                        class="pill-btn pill-compact" aria-pressed="false">
+                  ★ 4+
+                </button>
+                <select id="journal-filter-drink" aria-label="Filter by drink" class="field-select field-select-compact"
+                        onchange="setJournalDrinkFilter(this.value)">
+                  <option value="all">All Drinks</option>
+                </select>
+                <select id="journal-sort-select" aria-label="Sort saved brews" class="field-select field-select-compact"
+                        onchange="setJournalSort(this.value)">
+                  <option value="newest">Newest</option>
+                  <option value="rating">Highest Rated</option>
+                  <option value="oldest">Oldest</option>
+                </select>
+              </div>
+              <p id="journal-filter-status" class="meta-label hidden"></p>
+            </div>
+
             <div id="journal-entries-list" class="journal-entries-list"></div>
           </div>
         </div>
@@ -323,7 +397,7 @@
           <div class="diagrams-stack">
             <!-- DIAGRAM A: MOKA POT CUTAWAY -->
             <figure class="diagram-figure">
-              <svg viewBox="0 0 280 350" class="diagram-svg">
+              <svg viewBox="0 0 280 350" class="diagram-svg" role="img" aria-label="Moka pot cutaway diagram">
                 <defs>
                   <clipPath id="boilerClip">
                     <polygon points="75,210 205,210 222,325 58,325" />
@@ -382,7 +456,7 @@
                   <polygon points="73,222 63,217 63,227" fill="#d4a338" />
                   <circle id="svg-valve-icon" cx="69" cy="222" r="3" fill="#d4a338" />
                   <line x1="65" y1="229" x2="215" y2="229" stroke="#d4604a" stroke-width="1" stroke-dasharray="4 3" />
-                  <text x="220" y="232" text-anchor="start" fill="#d4604a" font-size="8" font-family="'Didact Gothic', sans-serif">MAX VALVE</text>
+                  <text id="svg-valve-label" x="218" y="232" text-anchor="start" fill="#d4604a" font-size="7.6" font-family="'Didact Gothic', sans-serif">MAX VALVE</text>
                 </g>
 
                 <!-- Numeric callouts -->
@@ -405,7 +479,7 @@
 
             <!-- DIAGRAM B: FINAL CUP LAYERS -->
             <figure class="diagram-figure">
-              <svg viewBox="0 0 260 350" class="diagram-svg">
+              <svg viewBox="0 0 260 350" class="diagram-svg" role="img" aria-label="Final cup layers diagram">
                 <defs>
                   <clipPath id="cupInteriorClip">
                     <path d="M 48,75 L 192,75 L 176,275 C 172,298 158,308 120,308 C 82,308 68,298 64,275 Z" />
@@ -420,9 +494,10 @@
 
                 <g clip-path="url(#cupInteriorClip)">
                   <rect x="40" y="70" width="160" height="245" fill="var(--color-bg)" />
-                  <rect id="cup-layer-foam" class="svg-transition" x="40" y="220" width="160" height="0" fill="#faf6ee" fill-opacity="0.96" />
+                  <rect id="cup-layer-foam" class="svg-transition" x="40" y="220" width="160" height="0" fill="var(--color-cup-foam)" fill-opacity="0.96" />
                   <rect id="cup-layer-modifier-bg" class="svg-transition" x="40" y="220" width="160" height="0" fill="#f2ead8" fill-opacity="0.94" />
                   <rect id="cup-layer-modifier" class="svg-transition" x="40" y="220" width="160" height="0" fill="url(#milkDots)" />
+                  <line id="cup-layer-foam-line" class="svg-transition" x1="40" y1="220" x2="200" y2="220" stroke="var(--color-cup-foam-stroke)" stroke-width="1.1" opacity="0" />
                   <rect id="cup-layer-coffee" class="svg-transition" x="40" y="220" width="160" height="90" fill="#472410" fill-opacity="0.94" />
                   <rect id="cup-layer-crema" class="svg-transition" x="40" y="216" width="160" height="4" fill="#c68b4b" />
                 </g>
@@ -431,16 +506,16 @@
                       fill="none" stroke="var(--color-text)" stroke-width="1.5" />
 
                 <g id="cup-label-foam-group" class="svg-transition" opacity="0">
-                  <rect x="65" y="102" width="110" height="17" fill="var(--color-bg)" fill-opacity="0.88" />
+                  <rect x="68" y="102" width="104" height="17" fill="var(--color-bg)" fill-opacity="0.9" />
                   <text id="cup-label-foam" x="120" y="114" text-anchor="middle" fill="var(--color-text)" font-size="8.5" font-family="'Didact Gothic', sans-serif">FOAM: 20 ML</text>
                 </g>
                 <g id="cup-label-mod-group" class="svg-transition" opacity="0">
-                  <rect x="55" y="160" width="130" height="19" fill="var(--color-bg)" fill-opacity="0.88" />
-                  <text id="cup-label-mod" x="120" y="173" text-anchor="middle" fill="var(--color-text)" font-size="9" font-family="'Didact Gothic', sans-serif">MILK: 94 ML</text>
+                  <rect x="62" y="160" width="116" height="18" fill="var(--color-bg)" fill-opacity="0.9" />
+                  <text id="cup-label-mod" x="120" y="172" text-anchor="middle" fill="var(--color-text)" font-size="8.5" font-family="'Didact Gothic', sans-serif">MILK: 94 ML</text>
                 </g>
                 <g id="cup-label-coffee-group" class="svg-transition">
-                  <rect x="58" y="255" width="124" height="19" fill="var(--color-bg)" fill-opacity="0.88" />
-                  <text id="cup-label-coffee" x="120" y="268" text-anchor="middle" fill="var(--color-text)" font-size="9" font-family="'Didact Gothic', sans-serif">COFFEE BASE: 47 ML</text>
+                  <rect x="66" y="255" width="108" height="18" fill="var(--color-bg)" fill-opacity="0.9" />
+                  <text id="cup-label-coffee" x="120" y="267" text-anchor="middle" fill="var(--color-text)" font-size="8.2" font-family="'Didact Gothic', sans-serif">COFFEE BASE: 47 ML</text>
                 </g>
 
                 <text id="cup-total-top" x="120" y="48" text-anchor="middle" fill="var(--color-accent)" font-size="10" font-family="'Didact Gothic', sans-serif">IN CUP: ~47 ML</text>
@@ -454,50 +529,51 @@
   </main>
 
   <!-- CUSTOM DRINK MODAL -->
-  <div id="custom-drink-modal" class="modal-overlay hidden">
+  <div id="custom-drink-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="custom-drink-modal-title">
     <div class="modal-panel">
       <div class="modal-header">
         <h3 id="custom-drink-modal-title">Create Custom Drink</h3>
-        <button onclick="closeCustomDrinkModal()" class="action-link">✕</button>
+        <button type="button" onclick="closeCustomDrinkModal()" class="action-link" aria-label="Close modal">✕</button>
       </div>
       <div class="modal-body">
         <div class="field-group">
-          <label class="meta-label">Drink Name</label>
+          <label for="custom-drink-name" class="meta-label">Drink Name</label>
           <input id="custom-drink-name" type="text" placeholder="e.g., Chocolate Crisp Mocha"
                  class="text-input" />
         </div>
         <div class="two-col-fields">
           <div class="field-group">
-            <label class="meta-label">Coffee (parts)</label>
+            <label for="custom-drink-coffee" class="meta-label">Coffee (parts)</label>
             <input id="custom-drink-coffee" type="number" step="0.1" min="0.1" max="10" placeholder="1"
                    class="text-input" />
           </div>
           <div class="field-group">
-            <label class="meta-label">Water (parts)</label>
+            <label for="custom-drink-water" class="meta-label">Water (parts)</label>
             <input id="custom-drink-water" type="number" step="0.1" min="0" max="10" placeholder="0"
                    class="text-input" />
           </div>
           <div class="field-group">
-            <label class="meta-label">Milk (parts)</label>
+            <label for="custom-drink-milk" class="meta-label">Milk (parts)</label>
             <input id="custom-drink-milk" type="number" step="0.1" min="0" max="10" placeholder="2"
                    class="text-input" />
           </div>
           <div class="field-group">
-            <label class="meta-label">Milk Foam (parts)</label>
+            <label for="custom-drink-foam" class="meta-label">Milk Foam (parts)</label>
             <input id="custom-drink-foam" type="number" step="0.1" min="0" max="10" placeholder="0.5"
                    class="text-input" />
           </div>
         </div>
         <div class="field-group">
-          <label class="meta-label">Custom Feature / Finishing Note</label>
+          <label for="custom-drink-feature" class="meta-label">Custom Feature / Finishing Note</label>
           <input id="custom-drink-feature" type="text" placeholder="e.g., Add chocolate crisps at the end"
                  class="text-input" />
         </div>
+        <p id="custom-drink-error" class="inline-error hidden" role="alert"></p>
         <div class="modal-actions">
-          <button onclick="closeCustomDrinkModal()" class="action-link">
+          <button type="button" onclick="closeCustomDrinkModal()" class="action-link">
             Cancel
           </button>
-          <button id="custom-drink-submit-btn" onclick="confirmSaveCustomDrink()" class="action-link is-accent">
+          <button id="custom-drink-submit-btn" type="button" onclick="confirmSaveCustomDrink()" class="action-link is-accent">
             Add Drink
           </button>
         </div>
@@ -506,35 +582,41 @@
   </div>
 
   <!-- CUSTOM MOKA MODAL -->
-  <div id="custom-moka-modal" class="modal-overlay hidden">
+  <div id="custom-moka-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="custom-moka-modal-title">
     <div class="modal-panel">
       <div class="modal-header">
-        <h3>Calibrate Custom Moka Pot</h3>
-        <button onclick="closeCustomMokaModal()" class="action-link">✕</button>
+        <h3 id="custom-moka-modal-title">Calibrate Custom Moka Pot</h3>
+        <button type="button" onclick="closeCustomMokaModal()" class="action-link" aria-label="Close modal">✕</button>
       </div>
       <div class="modal-body">
         <div class="field-group">
-          <label class="meta-label">Moka Pot Name</label>
+          <label for="custom-moka-name" class="meta-label">Moka Pot Name</label>
           <input id="custom-moka-name" type="text" placeholder="e.g., Bialetti Venus 4-cup"
                  class="text-input" />
         </div>
         <div class="two-col-fields">
           <div class="field-group">
-            <label class="meta-label">Basket capacity to the rim (g)</label>
+            <label for="custom-moka-coffee" class="meta-label">Basket capacity to the rim (g)</label>
             <input id="custom-moka-coffee" type="number" step="0.5" min="4" max="65" placeholder="18.0"
                    class="text-input" />
           </div>
           <div class="field-group">
-            <label class="meta-label">Water level right under safety valve (ml)</label>
+            <label for="custom-moka-water" class="meta-label">Water level right under safety valve (ml)</label>
             <input id="custom-moka-water" type="number" step="5" min="25" max="550" placeholder="160"
                    class="text-input" />
           </div>
         </div>
+        <div class="field-group">
+          <label for="custom-moka-default-water" class="meta-label">Default water fill (ml, optional — defaults to ~75% of valve)</label>
+          <input id="custom-moka-default-water" type="number" step="5" min="20" max="550" placeholder="Leave blank for ~75% of valve"
+                 class="text-input" />
+        </div>
+        <p id="custom-moka-error" class="inline-error hidden" role="alert"></p>
         <div class="modal-actions">
-          <button onclick="closeCustomMokaModal()" class="action-link">
+          <button type="button" onclick="closeCustomMokaModal()" class="action-link">
             Cancel
           </button>
-          <button onclick="confirmAddCustomMoka()" class="action-link is-accent">
+          <button type="button" onclick="confirmAddCustomMoka()" class="action-link is-accent">
             Add Moka Pot
           </button>
         </div>
@@ -543,23 +625,35 @@
   </div>
 
   <!-- EXPORT / IMPORT JSON MODAL -->
-  <div id="json-modal" class="modal-overlay hidden">
+  <div id="json-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="json-modal-title">
     <div class="modal-panel">
       <div class="modal-header">
-        <h3>Export &amp; Import Configuration (JSON)</h3>
-        <button onclick="closeJsonModal()" class="action-link">✕</button>
+        <h3 id="json-modal-title">Export &amp; Import Backup (JSON)</h3>
+        <button type="button" onclick="closeJsonModal()" class="action-link" aria-label="Close modal">✕</button>
       </div>
       <div class="modal-body">
-        <textarea id="json-textarea" rows="8" class="text-area"></textarea>
+        <p class="note">Includes active setup, taste journal, custom drinks, custom mokas, preferences, and theme.</p>
+        <textarea id="json-textarea" rows="9" aria-label="MokaLab JSON backup" class="text-area"></textarea>
+        <p id="json-modal-error" class="inline-error hidden" role="alert"></p>
+        <input id="json-file-input" type="file" accept=".json,application/json" class="hidden"
+               onchange="handleJsonFileSelected(this.files)" />
         <div class="modal-actions">
-          <button onclick="copyJsonToClipboard()" class="action-link">
-            Copy JSON
-          </button>
+          <div class="modal-actions-left">
+            <button id="copy-json-btn" type="button" onclick="copyJsonToClipboard()" class="action-link choice-pill">
+              Copy JSON
+            </button>
+            <button type="button" onclick="downloadJsonBackup()" class="action-link choice-pill">
+              Download .json
+            </button>
+            <button type="button" onclick="triggerJsonFileImport()" class="action-link choice-pill">
+              Import .json File
+            </button>
+          </div>
           <div class="modal-actions-right">
-            <button onclick="importJsonConfig()" class="action-link is-accent">
+            <button type="button" onclick="importJsonConfig()" class="action-link choice-pill is-accent">
               Apply JSON
             </button>
-            <button onclick="closeJsonModal()" class="action-link">
+            <button type="button" onclick="closeJsonModal()" class="action-link">
               Close
             </button>
           </div>
@@ -568,6 +662,9 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=5.0"></script>
+  <!-- NON-BLOCKING TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="toast-container hidden" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js?v=5.1"></script>
 </body>
 </html>

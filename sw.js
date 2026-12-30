@@ -1,23 +1,25 @@
-const CACHE_NAME = 'mokalab-cache-v5.0';
+const CACHE_NAME = 'mokalab-cache-v5.1';
 
 // Core local assets for offline PWA support
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './css/aero-theme.css?v=5.0',
-  './js/app.js?v=5.0',
-  './js/data.js?v=5.0',
-  './js/state.js?v=5.0',
-  './js/ui.js?v=5.0',
-  './js/storage.js?v=5.0',
-  './js/pwa.js?v=5.0'
+  './css/aero-theme.css?v=5.1',
+  './js/app.js?v=5.1',
+  './js/data.js?v=5.1',
+  './js/state.js?v=5.1',
+  './js/ui.js?v=5.1',
+  './js/storage.js?v=5.1',
+  './js/toast.js?v=5.1',
+  './js/pwa.js?v=5.1'
 ];
 
-// Optional assets (icons and external font)
+// Optional assets (icons, splash screen, and external font)
 const OPTIONAL_ASSETS = [
   './icon-192.png',
   './icon-512.png',
+  './splash.png',
   'https://fonts.googleapis.com/css2?family=Didact+Gothic&display=swap'
 ];
 
@@ -81,15 +83,18 @@ self.addEventListener('fetch', (event) => {
         }
         return networkResponse;
       })
-      .catch(() => {
-        return caches.match(event.request, { ignoreSearch: true }).then((cachedResponse) => {
-          if (cachedResponse) {
-            return cachedResponse;
+      .catch(async () => {
+        const cachedResponse = await caches.match(event.request, { ignoreSearch: true });
+        if (cachedResponse) {
+          return cachedResponse;
+        }
+        if (event.request.mode === 'navigate') {
+          const fallbackPage = await caches.match('./index.html');
+          if (fallbackPage) {
+            return fallbackPage;
           }
-          if (event.request.mode === 'navigate') {
-            return caches.match('./index.html');
-          }
-        });
+        }
+        return new Response('', { status: 503, statusText: 'Offline' });
       })
   );
 });

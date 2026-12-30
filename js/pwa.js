@@ -24,13 +24,19 @@ export function initPWA() {
       window.location.reload();
     });
 
-    window.addEventListener('load', () => {
+    const registerSW = () => {
       navigator.serviceWorker
         .register('./sw.js', { updateViaCache: 'none' })
         .then((reg) => {
           reg.update().catch(() => {});
         })
         .catch(() => {});
-    });
+    };
+
+    if (document.readyState === 'complete') {
+      registerSW();
+    } else {
+      window.addEventListener('load', registerSW, { once: true });
+    }
   }
 }
